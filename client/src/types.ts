@@ -13,6 +13,7 @@ export enum INS {
 export enum P1 {
   NON_CONFIRM = 0x00,
   CONFIRM = 0x01,
+  LAST = 0x01,
   MORE = 0x80,
 }
 
