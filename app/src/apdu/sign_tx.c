@@ -33,6 +33,7 @@ int handler_sign_tx(const command_t *cmd) {
     if (cmd->p1 == P1_FIRST) {
         explicit_bzero(ctx, sizeof(transaction_ctx_t));
         ctx->state = STATE_NONE;
+        G_context.req_type = REQUEST_TYPE_SIGN_TX;
 
         if (read_bip32_path(cmd->data, cmd->lc, &ctx->bip32_path) != 0) {
             return io_send_sw(SW_WRONG_DATA_LENGTH);

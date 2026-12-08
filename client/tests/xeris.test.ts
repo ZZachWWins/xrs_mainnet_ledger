@@ -307,15 +307,19 @@ describe("XerisLedger", () => {
     const mock = new MockTransport();
     const signature = Buffer.alloc(64, 0xee);
 
-    // The message is small enough for a single chunk (path + data < 255)
-    mock.pushResponse(signature);
+    // Small message: fits in one chunk, but protocol needs P1_FIRST + P1_LAST
+    mock.pushResponse(Buffer.alloc(0)); // ack for P1_FIRST
+    mock.pushResponse(signature); // P1_LAST triggers signing
 
     const xeris = new XerisLedger(mock as any);
     const message = Buffer.alloc(100, 0x42);
     const result = await xeris.signTransaction("44'/9000'/0'/0'", message);
 
     expect(result.signature.equals(signature)).toBe(true);
+    expect(mock.sentAPDUs.length).toBe(2);
     expect(mock.sentAPDUs[0].ins).toBe(INS.SIGN_TX);
+    expect(mock.sentAPDUs[0].p1).toBe(P1.NON_CONFIRM);
+    expect(mock.sentAPDUs[1].p1).toBe(P1.CONFIRM);
   });
 
   it("signTransaction splits large payloads into chunks", async () => {
@@ -323,9 +327,9 @@ describe("XerisLedger", () => {
 
     // Path is 1 + 4*4 = 17 bytes, so first chunk holds 255 - 17 = 238 bytes
     // A 500-byte message needs: 238 (first) + 255 (second) + 7 (third)
-    mock.pushResponse(Buffer.alloc(0)); // response to first chunk
-    mock.pushResponse(Buffer.alloc(0)); // response to second chunk
-    mock.pushResponse(Buffer.alloc(64, 0xff)); // final response with signature
+    mock.pushResponse(Buffer.alloc(0)); // ack for P1_FIRST
+    mock.pushResponse(Buffer.alloc(0)); // ack for P1_MORE
+    mock.pushResponse(Buffer.alloc(64, 0xff)); // P1_LAST returns signature
 
     const xeris = new XerisLedger(mock as any);
     const message = Buffer.alloc(500, 0xab);
@@ -339,19 +343,22 @@ describe("XerisLedger", () => {
     expect(firstData.length).toBe(255);
     expect(firstData[0]).toBe(4); // 4 path components
 
-    // Continuation chunks use P1.MORE
+    // Middle chunk uses P1.MORE, last chunk uses P1.CONFIRM (P1_LAST)
     expect(mock.sentAPDUs[1].p1).toBe(P1.MORE);
-    expect(mock.sentAPDUs[2].p1).toBe(P1.MORE);
+    expect(mock.sentAPDUs[2].p1).toBe(P1.CONFIRM);
   });
 
   it("signMessage uses correct instruction", async () => {
     const mock = new MockTransport();
-    mock.pushResponse(Buffer.alloc(64, 0xdd));
+    mock.pushResponse(Buffer.alloc(0)); // ack for P1_FIRST
+    mock.pushResponse(Buffer.alloc(64, 0xdd)); // P1_LAST returns signature
 
     const xeris = new XerisLedger(mock as any);
     await xeris.signMessage("44'/9000'/0'/0'", Buffer.from("hello xeris"));
 
     expect(mock.sentAPDUs[0].ins).toBe(INS.SIGN_MESSAGE);
+    expect(mock.sentAPDUs[0].p1).toBe(P1.NON_CONFIRM);
+    expect(mock.sentAPDUs[1].p1).toBe(P1.CONFIRM);
   });
 });
 

@@ -30,6 +30,7 @@ static int read_bip32_path(const uint8_t *data, uint8_t data_len, bip32_path_t *
 
 int handler_get_pubkey(const command_t *cmd) {
     pubkey_ctx_t *ctx = &G_context.pubkey;
+    G_context.req_type = REQUEST_TYPE_GET_PUBKEY;
 
     if (read_bip32_path(cmd->data, cmd->lc, &ctx->bip32_path) != 0) {
         return io_send_sw(SW_WRONG_DATA_LENGTH);

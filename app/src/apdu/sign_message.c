@@ -39,6 +39,7 @@ int handler_sign_message(const command_t *cmd) {
 
     if (cmd->p1 == P1_FIRST) {
         explicit_bzero(&G_context, sizeof(G_context));
+        G_context.req_type = REQUEST_TYPE_SIGN_MSG;
         ctx->raw_msg_len = 0;
 
         if (cmd->lc < 1) {

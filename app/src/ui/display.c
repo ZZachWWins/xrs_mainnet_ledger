@@ -129,6 +129,29 @@ void ui_action_confirm_msg(bool approved) {
     ui_menu_main();
 }
 
+void ui_action_confirm_address(bool approved) {
+    if (approved) {
+        io_send_response_pointer(G_context.pubkey.raw_public_key, 32, SW_OK);
+    } else {
+        io_send_sw(SW_DENY);
+    }
+    ui_menu_main();
+}
+
 void ui_action_confirm(bool approved) {
-    ui_action_confirm_tx(approved);
+    switch (G_context.req_type) {
+        case REQUEST_TYPE_GET_PUBKEY:
+            ui_action_confirm_address(approved);
+            break;
+        case REQUEST_TYPE_SIGN_TX:
+            ui_action_confirm_tx(approved);
+            break;
+        case REQUEST_TYPE_SIGN_MSG:
+            ui_action_confirm_msg(approved);
+            break;
+        default:
+            io_send_sw(SW_BAD_STATE);
+            ui_menu_main();
+            break;
+    }
 }

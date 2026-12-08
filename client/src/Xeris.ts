@@ -186,22 +186,36 @@ export class XerisLedger {
     const firstChunk = Buffer.concat([header, firstSlice]);
     let offset = firstSlice.length;
 
-    const isLast = offset >= payload.length;
+    const allDataInFirstChunk = offset >= payload.length;
     let response = await this.send(
       ins,
-      isLast ? P1.NON_CONFIRM : P1.NON_CONFIRM,
+      P1.NON_CONFIRM,
       P2_DEFAULT,
       firstChunk,
     );
 
-    while (offset < payload.length) {
-      const remaining = payload.length - offset;
-      const chunkSize = Math.min(CHUNK_SIZE, remaining);
-      const chunk = payload.subarray(offset, offset + chunkSize);
-      offset += chunkSize;
+    if (allDataInFirstChunk) {
+      response = await this.send(
+        ins,
+        P1.CONFIRM,
+        P2_DEFAULT,
+        Buffer.alloc(0),
+      );
+    } else {
+      while (offset < payload.length) {
+        const remaining = payload.length - offset;
+        const chunkSize = Math.min(CHUNK_SIZE, remaining);
+        const chunk = payload.subarray(offset, offset + chunkSize);
+        offset += chunkSize;
 
-      const p1 = offset >= payload.length ? P1.MORE : P1.MORE;
-      response = await this.send(ins, p1, P2_DEFAULT, chunk);
+        const isLastChunk = offset >= payload.length;
+        response = await this.send(
+          ins,
+          isLastChunk ? P1.CONFIRM : P1.MORE,
+          P2_DEFAULT,
+          chunk,
+        );
+      }
     }
 
     return response;

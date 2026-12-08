@@ -5,7 +5,9 @@
 #include "display.h"
 #include "../globals.h"
 #include "../constants.h"
+#include "../sw.h"
 #include "nbgl_use_case.h"
+#include "io.h"
 
 extern const char *ui_get_type(void);
 extern const char *ui_get_amount(void);
@@ -20,11 +22,12 @@ static void confirm_callback(bool confirmed) {
 
 static void address_verification_callback(bool confirmed) {
     if (confirmed) {
+        io_send_response_pointer(G_context.pubkey.raw_public_key, 32, SW_OK);
         nbgl_useCaseReviewStatus(STATUS_TYPE_ADDRESS_VERIFIED, ui_menu_main);
     } else {
+        io_send_sw(SW_DENY);
         nbgl_useCaseReviewStatus(STATUS_TYPE_ADDRESS_REJECTED, ui_menu_main);
     }
-    ui_action_confirm(confirmed);
 }
 
 int nbgl_display_address(void) {

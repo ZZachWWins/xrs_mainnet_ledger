@@ -22,6 +22,13 @@ typedef enum {
     STATE_APPROVED,
 } command_state_e;
 
+typedef enum {
+    REQUEST_TYPE_NONE,
+    REQUEST_TYPE_GET_PUBKEY,
+    REQUEST_TYPE_SIGN_TX,
+    REQUEST_TYPE_SIGN_MSG,
+} request_type_e;
+
 typedef struct {
     bip32_path_t bip32_path;
     uint8_t raw_public_key[32];
@@ -43,6 +50,7 @@ typedef struct {
 } message_ctx_t;
 
 typedef struct {
+    request_type_e req_type;
     union {
         pubkey_ctx_t pubkey;
         transaction_ctx_t transaction;
