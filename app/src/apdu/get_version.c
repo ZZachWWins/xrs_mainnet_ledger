@@ -5,9 +5,9 @@
 
 int handler_get_version(void) {
     static const uint8_t version[] = {
-        1,  // major
-        0,  // minor
-        0,  // patch
+        APPVERSION_M,
+        APPVERSION_N,
+        APPVERSION_P,
     };
     return io_send_response_pointer(version, sizeof(version), SW_OK);
 }

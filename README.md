@@ -37,9 +37,10 @@ xrs_mainnet_ledger/
 │   │   └── ui/             # Device display (NBGL + BAGL)
 │   ├── glyphs/             # App icons for all devices
 │   └── Makefile
-├── client/                 # TypeScript client library
+├── client/                 # TypeScript client library + CLI
 │   ├── src/
 │   │   ├── Xeris.ts        # Main XerisLedger class
+│   │   ├── cli.ts          # CLI tool for Ledger interaction
 │   │   ├── serialization.ts # Transaction wire format
 │   │   └── utils.ts        # Base58, path serialization
 │   └── tests/
@@ -50,11 +51,18 @@ xrs_mainnet_ledger/
 ├── docs/
 │   ├── ARCHITECTURE.md     # Technical architecture
 │   ├── SECURITY_AUDIT.md   # Security audit report
+│   ├── SIDELOAD_GUIDE.md   # Install app before Ledger Live
 │   └── LEDGER_LIVE_SUBMISSION.md  # Publishing guide
 ├── .github/workflows/      # CI/CD
 ├── ledger_app.toml         # Ledger build manifest
 └── scripts/install.sh      # Device installation helper
 ```
+
+## Quick Start — Store XRS on Your Ledger
+
+Want to use the app right now, before it's on Ledger Live? See
+[docs/SIDELOAD_GUIDE.md](docs/SIDELOAD_GUIDE.md) for step-by-step
+instructions to build, install, and start receiving XRS on your Ledger.
 
 ## Building
 
@@ -78,6 +86,26 @@ docker run --rm -v $(pwd):/app \
 cd client
 npm install
 npm run build
+```
+
+## CLI Tool
+
+The included CLI lets you interact with your Ledger directly from the terminal:
+
+```bash
+cd client && npm install
+
+# Check app version
+npx ts-node src/cli.ts version
+
+# Get your XRS address (verify on device)
+npx ts-node src/cli.ts address --confirm
+
+# Check balance
+npx ts-node src/cli.ts balance YOUR_ADDRESS
+
+# Sign a transfer
+npx ts-node src/cli.ts transfer RECIPIENT_ADDRESS 10.5
 ```
 
 ## Testing

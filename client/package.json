@@ -7,11 +7,15 @@
   "files": [
     "dist/"
   ],
+  "bin": {
+    "xeris-ledger": "dist/cli.js"
+  },
   "scripts": {
     "build": "tsc",
     "test": "jest",
     "lint": "tsc --noEmit",
-    "clean": "rm -rf dist"
+    "clean": "rm -rf dist",
+    "cli": "ts-node src/cli.ts"
   },
   "dependencies": {
     "@ledgerhq/hw-transport": "^6.31.0",
